@@ -26,7 +26,7 @@ def create_task():
     return jsonify(task), 201
 
 # Put /tasks/<id> - Update an existing task
-@app.route('/tasks/<int:task_id', methods=['PUT'])
+@app.route('/tasks/<int:task_id>', methods=['PUT'])
 def update_task(task_id):
     data = request.get_json()
     task = task_manager.update(task_id, data)
@@ -35,7 +35,7 @@ def update_task(task_id):
     return jsonify(task)
 
 # DELETE /tasks/<id> - Delete a task
-@app.route('/tasks/<int:task_id', methods=['DELETE'])
+@app.route('/tasks/<int:task_id>', methods=['DELETE'])
 def delete_task(task_id):
     success = task_manager.delete(task_id)
     if not success:
