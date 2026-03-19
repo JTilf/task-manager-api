@@ -1,0 +1,14 @@
+# docker-compose.yml - Simplified local development setup
+
+version: '3.8'
+
+services:
+    web:
+      build: .                         # Build from the Dockerfile in this directory
+      ports: 
+        - "5000:5000"                  # Map localhost:5000 to container:5000
+      environment: 
+        - FLASK_ENV=development
+      volumes:
+        - .:/app                       # Mount current directory into container
+                                       # Changes to code appear immediately
