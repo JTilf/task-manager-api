@@ -9,6 +9,11 @@ app = Flask(__name__)
 task_manager = TaskManager()
 
 # GET /tasks - Return all tasks
+@app.route('/tasks/', methods=['GET'])
+def get_tasks():
+    return jsonify(task_manager.get_all())
+
+# GET /tasks - Return on task by ID
 @app.route('/tasks/<int:task_id>', methods=['GET'])
 def get_task(task_id):
     task = task_manager.get_by_id(task_id)
