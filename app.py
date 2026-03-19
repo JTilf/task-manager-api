@@ -17,7 +17,7 @@ def get_task(task_id):
     return jsonify(task)
 
 # POST /tasks - Create a new task
-@app.rout('/tasks', methods=['POST'])
+@app.route('/tasks', methods=['POST'])
 def create_task():
     data = request.get_json()
     if not data or 'title' not in data:
