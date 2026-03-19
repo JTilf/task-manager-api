@@ -13,7 +13,7 @@ class TaskManager:
     
     def get_by_id(self, task_id):
         # Find a task by its ID, or return None if not found
-        for task in self.tesks:
+        for task in self.tasks:
             if task['id'] == task_id:
                 return task
         return None
