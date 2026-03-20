@@ -1,9 +1,11 @@
 # app.py - The main Flask application
 from flask import Flask, jsonify, request
 from tasks import TaskManager
+from flask_cors import CORS
 
 # Create the Flask application instance
 app = Flask(__name__)
+CORS(app)
 
 # Create a single TaskManager to store our tasks
 task_manager = TaskManager()
