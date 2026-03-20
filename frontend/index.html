@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Manager</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0e0f11;
+            --surface: #16181c;
+            --border: #2a2d35;
+            --accent: #c8f04a;
+            --accent2: #4af0c8;
+            --text: #e8eaf0;
+            --muted: #6b7080;
+            --danger: #f04a6a;
+            --radius: 10px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            min-height: 100vh;
+            padding: 48px 24px;
+        }
+
+        /* Subtle grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 48px;
+            animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .header-tag {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: var(--accent);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 6vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+        }
+
+        h1 span {
+            color: var(--accent);
+        }
+
+        .subtitle {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        /* Status bar */
+        #status-bar {
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #status-bar .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        #status-bar.error .dot {
+            background: var(--danger);
+            animation: none;
+        }
+
+        #status-bar.error {
+            color: var(--danger);
+        }
+
+        /* Form */
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin-bottom: 32px;
+            animation: slideDown 0.6s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .form-card h2 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            padding: 13px 16px;
+            outline: none;
+            transition: border-color 0.2s;
+            resize: none;
+        }
+
+        input[type="text"]::placeholder,
+        textarea::placeholder {
+            color: var(--muted);
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        textarea {
+            height: 80px;
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: #0e0f11;
+            border: none;
+            border-radius: var(--radius);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            padding: 13px 24px;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.15s;
+            align-self: flex-end;
+        }
+
+        button.primary:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+        }
+
+        button.primary:active {
+            transform: translateY(0);
+        }
+
+        button.primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Task list */
+        .list-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            animation: slideDown 0.6s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .list-header h2 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        #task-count {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 3px 10px;
+        }
+
+        #task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Task card */
+        .task-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            transition: border-color 0.2s, transform 0.2s;
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .task-card:hover {
+            border-color: #3a3d45;
+            transform: translateX(3px);
+        }
+
+        .task-card.completed {
+            opacity: 0.5;
+            border-color: transparent;
+        }
+
+        .task-card.completed .task-title {
+            text-decoration: line-through;
+            color: var(--muted);
+        }
+
+        /* Checkbox */
+        .check-btn {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid var(--border);
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.2s, background 0.2s;
+            margin-top: 1px;
+        }
+
+        .check-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .task-card.completed .check-btn {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .check-btn svg {
+            display: none;
+        }
+
+        .task-card.completed .check-btn svg {
+            display: block;
+        }
+
+        /* Task content */
+        .task-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .task-desc {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 4px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .task-meta {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            color: #3a3d50;
+            margin-top: 6px;
+        }
+
+        /* Delete button */
+        .delete-btn {
+            flex-shrink: 0;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 4px 6px;
+            font-size: 14px;
+            transition: color 0.2s, border-color 0.2s, background 0.2s;
+            line-height: 1;
+        }
+
+        .delete-btn:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+            background: rgba(240, 74, 106, 0.08);
+        }
+
+        /* Empty state */
+        #empty-state {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+            animation: fadeIn 0.4s both;
+        }
+
+        #empty-state .empty-icon {
+            font-size: 2.5rem;
+            margin-bottom: 14px;
+            opacity: 0.4;
+        }
+
+        #empty-state p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        #empty-state p span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Toast notification */
+        #toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            font-size: 0.88rem;
+            color: var(--text);
+            z-index: 100;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+            pointer-events: none;
+            max-width: 280px;
+        }
+
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        #toast.error {
+            border-left-color: var(--danger);
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 32px 16px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <p class="header-tag">// task-manager-api v1.0</p>
+            <h1>Get things<br><span>done.</span></h1>
+            <p class="subtitle">A simple task manager powered by Flask &amp; Docker.</p>
+            <div id="status-bar">
+                <span class="dot"></span>
+                <span id="status-text">Connecting to API...</span>
+            </div>
+        </header>
+
+        <!-- Create Task Form -->
+        <div class="form-card">
+            <h2>New Task</h2>
+            <div class="form-row">
+                <input type="text" id="title-input" placeholder="What needs to be done?" maxlength="120" />
+                <textarea id="desc-input" placeholder="Description (optional)"></textarea>
+                <button class="primary" id="add-btn" onclick="createTask()">Add Task</button>
+            </div>
+        </div>
+
+        <!-- Task List -->
+        <div class="list-header">
+            <h2>Tasks</h2>
+            <span id="task-count">0 tasks</span>
+        </div>
+
+        <div id="empty-state">
+            <div class="empty-icon">◻</div>
+            <p>No tasks yet.<br>Add one above to get <span>started.</span></p>
+        </div>
+
+        <div id="task-list"></div>
+
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <script>
+        // ─── Configuration ───────────────────────────────────────────────
+        // Change this if your API runs on a different port
+        const API_URL = 'http://localhost:5000';
+
+        // ─── State ───────────────────────────────────────────────────────
+        let tasks = [];
+
+        // ─── API Calls ───────────────────────────────────────────────────
+
+        // Fetch all tasks from the API
+        async function fetchTasks() {
+            try {
+                const res = await fetch(`${API_URL}/tasks`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                tasks = await res.json();
+                renderTasks();
+                setStatus('connected', `API connected — ${tasks.length} task${tasks.length !== 1 ? 's' : ''} loaded`);
+            } catch (err) {
+                setStatus('error', 'Cannot reach API — is Docker running?');
+                console.error('fetchTasks error:', err);
+            }
+        }
+
+        // Create a new task
+        async function createTask() {
+            const titleInput = document.getElementById('title-input');
+            const descInput = document.getElementById('desc-input');
+            const title = titleInput.value.trim();
+            const description = descInput.value.trim();
+
+            // Basic validation
+            if (!title) {
+                showToast('Please enter a task title.', 'error');
+                titleInput.focus();
+                return;
+            }
+
+            const btn = document.getElementById('add-btn');
+            btn.disabled = true;
+            btn.textContent = 'Adding...';
+
+            try {
+                const res = await fetch(`${API_URL}/tasks`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description })
+                });
+
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                // Clear the form
+                titleInput.value = '';
+                descInput.value = '';
+
+                showToast('Task added.');
+                await fetchTasks(); // Reload the list
+            } catch (err) {
+                showToast('Failed to create task.', 'error');
+                console.error('createTask error:', err);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Add Task';
+            }
+        }
+
+        // Toggle a task complete / incomplete
+        async function toggleTask(id, currentStatus) {
+            try {
+                const res = await fetch(`${API_URL}/tasks/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ completed: !currentStatus })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                await fetchTasks();
+            } catch (err) {
+                showToast('Failed to update task.', 'error');
+                console.error('toggleTask error:', err);
+            }
+        }
+
+        // Delete a task
+        async function deleteTask(id) {
+            try {
+                const res = await fetch(`${API_URL}/tasks/${id}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                showToast('Task deleted.');
+                await fetchTasks();
+            } catch (err) {
+                showToast('Failed to delete task.', 'error');
+                console.error('deleteTask error:', err);
+            }
+        }
+
+        // ─── Rendering ───────────────────────────────────────────────────
+
+        function renderTasks() {
+            const list = document.getElementById('task-list');
+            const empty = document.getElementById('empty-state');
+            const countLabel = document.getElementById('task-count');
+
+            const total = tasks.length;
+            const remaining = tasks.filter(t => !t.completed).length;
+
+            countLabel.textContent = `${remaining} remaining / ${total} total`;
+
+            if (total === 0) {
+                list.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+
+            // Sort: incomplete first, then completed
+            const sorted = [...tasks].sort((a, b) => a.completed - b.completed);
+
+            list.innerHTML = sorted.map(task => `
+      <div class="task-card ${task.completed ? 'completed' : ''}" id="task-${task.id}">
+
+        <button class="check-btn" onclick="toggleTask(${task.id}, ${task.completed})" title="Toggle complete">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 6l3 3 5-5" stroke="#0e0f11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="task-body">
+          <div class="task-title">${escapeHtml(task.title)}</div>
+          ${task.description ? `<div class="task-desc">${escapeHtml(task.description)}</div>` : ''}
+          <div class="task-meta">#${task.id}</div>
+        </div>
+
+        <button class="delete-btn" onclick="deleteTask(${task.id})" title="Delete task">✕</button>
+
+      </div>
+    `).join('');
+        }
+
+        // ─── Helpers ─────────────────────────────────────────────────────
+
+        // Prevent XSS by escaping user-supplied text before inserting into HTML
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        // Update the API connection status indicator in the header
+        function setStatus(type, message) {
+            const bar = document.getElementById('status-bar');
+            const text = document.getElementById('status-text');
+            bar.className = type === 'error' ? 'error' : '';
+            text.textContent = message;
+        }
+
+        // Show a brief toast notification at the bottom of the screen
+        let toastTimer;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = type === 'error' ? 'error show' : 'show';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.className = ''; }, 3000);
+        }
+
+        // Allow pressing Enter in the title field to submit
+        document.getElementById('title-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter') createTask();
+        });
+
+        // ─── Init ─────────────────────────────────────────────────────────
+        fetchTasks();
+    </script>
+</body>
+
+</html>

@@ -12,3 +12,12 @@ services:
       volumes:
         - .:/app                       # Mount current directory into container
                                        # Changes to code appear immediately
+    
+    frontend:
+      image: nginx:alpine
+      ports:
+        - "8080:80"
+      volumes:
+        - ./frontend:/usr/share/nginz/html
+      depends_on:
+        - web 
